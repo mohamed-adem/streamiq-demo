@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8" />
+<style>
+  body {
+    background: #101923;
+    color: #f1f5f7;
+    width: 280px;
+    padding: 12px;
+    font: 14px/1.5 system-ui;
+  }
+  b {
+    font-size: 18px;
+  }
+  p {
+    color: #bdcfde;
+  }
+  button {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    background: #1d2c39;
+    color: inherit;
+    border: 1px solid #36495a;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  #api {
+    background: #ff9147;
+    color: #101923;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+</style>
+<b>StreamIQ · Personal sync</b>
+<p id="result" role="status">
+  Use your ESPN sign-in to update this week’s roster, player pool and schedule
+  on this computer. Keep this popup open while syncing.
+</p>
+<button id="api">Sync with ESPN API</button>
+<button id="tables">Import three open tabs instead</button>
+<hr style="border: 0; border-top: 1px solid #36495a; margin: 16px 0" />
+<label
+  ><input id="daily" type="checkbox" /> Daily snapshots · 9 am Eastern</label
+>
+<p id="dailyStatus" role="status"></p>
+<script src="espn.js"></script>
+<script src="popup.js"></script>

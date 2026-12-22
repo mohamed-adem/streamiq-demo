@@ -1,0 +1,813 @@
+.mobileRecommend {
+  display: none;
+}
+.weekGrid .autoFlag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.recHead,
+.recDate,
+.recTotals,
+.recNote {
+  padding: 18px 24px;
+}
+.recHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.recHead h2 {
+  font-size: 34px;
+  color: var(--text);
+  margin: 5px 0;
+}
+.recHead small,
+.recTotals small {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 660;
+  letter-spacing: 1.2px;
+}
+.recNet {
+  text-align: right;
+  white-space: nowrap;
+}
+.recNet b {
+  color: var(--accent);
+  display: block;
+  font: italic 700 42px/1.12 var(--display);
+  text-transform: uppercase;
+}
+.recNet.negative b {
+  color: var(--bad);
+}
+.recDate {
+  display: grid;
+  grid-template-columns: minmax(112px, 0.6fr) repeat(2, minmax(0, 1.65fr));
+  align-items: start;
+  border-top: 1px solid var(--line);
+  column-gap: 15px;
+}
+.recWhen strong {
+  display: block;
+  font: italic 700 23px/1.3 var(--display);
+  text-transform: uppercase;
+}
+.recWhen small,
+.recPerson small {
+  display: block;
+  margin-top: 3px;
+}
+.recList {
+  display: grid;
+  align-self: stretch;
+  grid-auto-rows: 1fr;
+  gap: 13px;
+}
+.recPerson {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.recPerson .portrait,
+.recPerson .monogram {
+  height: 40px;
+  width: 40px;
+}
+.recPerson b {
+  font-size: 15px;
+  font-weight: 640;
+}
+.recOut {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.lostGames {
+  color: var(--bad);
+  font-weight: 600;
+}
+.recTotals {
+  border-block: 1px solid var(--line);
+  background: var(--soft);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-size: 17px;
+  font-weight: 620;
+}
+.recTotals div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.recTotals small {
+  margin-bottom: 4px;
+}
+.recTotals b {
+  color: var(--green);
+  margin-right: 6px;
+}
+.recTotals span {
+  color: var(--bad);
+}
+.recNote {
+  padding-block: 12px;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.recNote:empty {
+  display: none;
+}
+.recOptions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.recOptions button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  min-height: 38px;
+}
+.recOptions button:hover,
+.recOptions button[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.recOptions .savePlan {
+  margin: 0 0 0 auto;
+  gap: 10px;
+}
+.recOptions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.recOptions .savePlan button:enabled + small:not([role="alert"]) {
+  display: none;
+}
+@media (max-width: 1110px) {
+  .mobileRecommend {
+    display: block;
+    margin-left: auto;
+  }
+  .mobileRecommend .cta {
+    width: auto;
+    margin: 0;
+    font-size: 12px;
+    padding: 8px 11px;
+    min-height: 36px;
+  }
+  .forecast .recommendButton {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .recHead,
+  .recDate,
+  .recTotals,
+  .recNote {
+    padding: 14px;
+  }
+  .recHead {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .recHead h2 {
+    font-size: 27px;
+  }
+  .recNet {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .recNet b {
+    font-size: 32px;
+  }
+  .recDate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .recWhen {
+    grid-column: 1/-1;
+  }
+  .recList {
+    gap: 10px;
+  }
+  .recPerson {
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .recWhen {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .recWhen strong {
+    font-size: 20px;
+  }
+  .recPerson b {
+    font-size: 14px;
+  }
+  .recPerson small {
+    font-size: 11px;
+  }
+  .recPerson .portrait,
+  .recPerson .monogram {
+    width: 30px;
+    height: 32px;
+  }
+  .recOut {
+    padding: 0 0 0 10px;
+  }
+  .recTotals {
+    font-size: 14px;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    padding-inline: 12px;
+  }
+  .recTotals div + div {
+    padding-left: 10px;
+  }
+  .recTotals b {
+    margin-right: 1px;
+  }
+  .recOptions {
+    gap: 6px;
+  }
+  .recOptions button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .recOptions .savePlan {
+    margin: 0;
+  }
+  .recNote {
+    font-size: 11px;
+  }
+}
+@media (max-width: 420px) {
+  .controls .mobileRecommend {
+    order: -1;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .mobileRecommend .cta {
+    width: 100%;
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .recTotals {
+    font-size: 13px;
+  }
+  .recTotals div + div {
+    padding-left: 6px;
+  }
+}
+/* Pickup limits and roster eligibility */
+.planSettings {
+  display: grid;
+  grid-template-columns: minmax(345px, 0.84fr) minmax(0, 1.25fr);
+  margin: 0 0 16px;
+}
+.weeklyLimit,
+.dropPicker,
+.swapFields {
+  padding: 16px 18px;
+}
+.swapFields label {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+}
+.swapFields select {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.dropPicker {
+  border-left: 1px solid var(--line);
+}
+.settingTitle,
+.dropHint,
+.dropActions,
+.twoWeekHeader,
+.nextLimit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.settingTitle {
+  justify-content: space-between;
+  min-height: 34px;
+}
+.settingTitle em {
+  margin-left: 4px;
+  font: 550 12px "Inter Variable";
+  vertical-align: middle;
+  color: var(--sub);
+}
+.caps {
+  display: flex;
+  gap: 3px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.caps button {
+  flex: 1;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 4px 10px;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 630;
+  border-radius: 4px;
+}
+.caps button:hover {
+  color: var(--text);
+}
+.caps button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.caps button[aria-pressed="true"]:focus-visible {
+  outline-color: var(--bg);
+}
+.caps button:disabled,
+.twoWeekHeader .cta:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.weeklyLimit .caps {
+  margin: 12px 0;
+}
+.limitRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.6fr 1fr 1.2fr 1fr 1.1fr;
+  text-align: right;
+  width: 100%;
+  padding: 0 9px;
+  min-height: 37px;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.limitRow > *:first-child {
+  text-align: left;
+  padding-left: 4px;
+}
+.limitRow small {
+  font-size: 11px;
+}
+.limitRow[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--accent);
+}
+.limitRow[aria-pressed="true"] b:first-child {
+  border-left: 2px solid var(--accent);
+  padding-left: 2px;
+}
+.limitNote {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+}
+.dropActions {
+  gap: 4px;
+}
+.dropActions button {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  color: var(--sub);
+}
+.dropActions button[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--accent);
+  border-color: transparent;
+}
+.dropHint {
+  margin: 15px 0 9px;
+  color: var(--sub);
+  font-size: 11px;
+}
+.dropHint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dropHint span:first-child {
+  color: var(--accent);
+}
+.dropHint small {
+  margin-left: auto;
+  font-size: 11px;
+}
+.rosterChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+  row-gap: 3px;
+}
+.rosterChoices button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 16px;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  font-size: 12px;
+  text-align: left;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+}
+.rosterChoices .portrait,
+.rosterChoices .monogram {
+  width: 27px;
+  height: 28px;
+}
+.rosterChoices button span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+.rosterChoices button small {
+  margin-left: 5px;
+  font-size: 9px;
+  color: var(--bad);
+}
+.rosterChoices button span:nth-child(3),
+.rosterChoices button svg {
+  color: var(--sub);
+}
+.rosterChoices button[aria-pressed="true"] {
+  background: var(--fill);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.rosterChoices button[aria-pressed="true"] svg,
+.rosterChoices button[aria-pressed="true"] span:nth-child(3) {
+  color: var(--accent);
+}
+.rosterChoices button:hover {
+  border-color: var(--accent);
+}
+.rosterChoices button:focus-visible {
+  outline-offset: -2px;
+}
+.outlook.panel {
+  padding: 0 18px;
+  margin-block: 14px;
+}
+.twoWeekHeader {
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 80px;
+  padding: 13px 0;
+}
+.twoWeekHeader + h3,
+.twoWeekHeader + p {
+  padding-bottom: 14px;
+}
+.nextLimit {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--sub);
+}
+.nextLimit b {
+  font-weight: 550;
+}
+.twoWeekHeader .cta {
+  margin: 0;
+  width: auto;
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.weekWindows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.weekWindows .move div div {
+  color: var(--bad);
+}
+.outlook .weekHelp {
+  padding: 12px 0;
+  margin: 6px 0 0;
+  border: 0;
+}
+.weekHelp summary {
+  padding-block: 5px;
+}
+.dailyReview {
+  margin-top: 14px;
+}
+.dailyReview > .settingTitle {
+  padding: 14px 20px;
+}
+.dayColumns {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 80px 90px 90px 18px;
+  gap: 12px;
+  align-items: center;
+  text-align: right;
+  padding: 10px 20px;
+}
+.dayColumns > :nth-child(-n + 2) {
+  text-align: left;
+}
+.dayLabels {
+  background: var(--soft);
+  color: var(--sub);
+  font-size: 10px;
+  font-weight: 620;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.dayRow {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 0;
+  border-radius: 0;
+}
+.dayRow summary {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 520;
+  list-style: none;
+  min-height: 46px;
+}
+.dayRow summary::-webkit-details-marker {
+  display: none;
+}
+.dayRow summary:hover,
+.dayRow[open] summary {
+  background: var(--soft);
+}
+.dayRow summary > svg {
+  color: var(--sub);
+  transition: transform 0.12s;
+}
+.dayRow[open] summary > svg {
+  transform: rotate(180deg);
+}
+.dayName {
+  font-weight: 650;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.dayMoves {
+  display: flex;
+  align-items: center;
+  gap: 5px 16px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.dayMoves b,
+.dayPlus {
+  color: var(--green);
+  font-weight: 600;
+}
+.dayMoves span,
+.dayMinus {
+  color: var(--bad);
+}
+.dayFlat {
+  color: var(--sub);
+  font-weight: 500;
+}
+.dayDetail {
+  padding: 12px 20px 16px;
+}
+.dayDetail .dayProjection {
+  display: none;
+}
+.dayDetail p {
+  margin: 6px 0 0;
+}
+.dayStarters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 4px 14px;
+}
+.dayStarters > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 0;
+}
+.dayStarters small {
+  width: 32px;
+  flex: none;
+  font-size: 10px;
+  font-weight: 660;
+}
+@media (max-width: 1100px) {
+  .planSettings {
+    grid-template-columns: minmax(310px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .weeklyLimit,
+  .dropPicker,
+  .swapFields {
+    padding: 14px 12px;
+  }
+  .rosterChoices {
+    column-gap: 6px;
+  }
+  .rosterChoices button {
+    gap: 5px;
+    padding: 4px;
+  }
+  .limitRow {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 890px) {
+  .planSettings {
+    grid-template-columns: 1fr;
+  }
+  .dropPicker {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .twoWeekHeader {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .nextLimit {
+    gap: 7px;
+  }
+  .dayColumns {
+    grid-template-columns: 90px minmax(0, 1fr) 56px 65px 65px 16px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .twoWeekHeader {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .twoWeekHeader > div:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nextLimit {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    justify-content: start;
+  }
+  .twoWeekHeader .cta {
+    align-self: end;
+  }
+  .rosterChoices button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 620px) {
+  .recPerson .monogram,
+  .recPerson .portrait {
+    display: none;
+  }
+  .recPerson b {
+    font-size: 13px;
+  }
+  .recPerson small {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .settingTitle h3,
+  .twoWeekHeader h3 {
+    font-size: 20px;
+  }
+  .settingTitle small {
+    font-size: 11px;
+  }
+  .dailyReview > .settingTitle {
+    padding: 14px 12px;
+  }
+  .dayColumns {
+    grid-template-columns: 56px minmax(0, 1fr) 38px 45px 14px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .dayLabels {
+    letter-spacing: 0;
+    font-size: 9px;
+  }
+  .dayRow summary,
+  .dayRow summary small {
+    font-size: 11px;
+  }
+  .dayColumns > :nth-child(4) {
+    display: none;
+  }
+  .dayName,
+  .dayMoves {
+    display: grid;
+    gap: 2px;
+  }
+  .dayDetail .dayProjection {
+    display: block;
+    margin: 0 0 6px;
+  }
+  .dayDetail {
+    padding-inline: 12px;
+  }
+  .dayStarters {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+  }
+  .dayStarters > div {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .dayStarters small {
+    width: 27px;
+  }
+  .rosterChoices button {
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    gap: 5px;
+    font-size: 11px;
+    padding: 6px;
+  }
+  .rosterChoices button .portrait,
+  .rosterChoices button .monogram {
+    display: none;
+  }
+  .dropActions button {
+    padding-inline: 8px;
+  }
+  .dropHint {
+    gap: 9px;
+  }
+  .limitRow {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .limitRow small {
+    font-size: 10px;
+  }
+  .caps button {
+    min-height: 36px;
+  }
+  .outlook.panel {
+    padding: 0 12px;
+  }
+  .twoWeekHeader {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .nextLimit {
+    justify-content: stretch;
+  }
+  .twoWeekHeader .cta {
+    width: 100%;
+  }
+  .weekWindows {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .weeksRow {
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 368px) {
+  .rosterChoices {
+    grid-template-columns: 1fr;
+  }
+  .settingTitle {
+    gap: 6px;
+  }
+  .dropActions button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .limitRow {
+    gap: 3px;
+  }
+  .limitRow small {
+    font-size: 9px;
+  }
+}

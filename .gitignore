@@ -1,0 +1,15 @@
+.venv/
+.next/
+node_modules/
+*.db*
+__pycache__/
+.pytest_cache/
+.env*
+*.tsbuildinfo
+.DS_Store
+personal.json
+*.sqlite*
+*.log
+frontend/next-env.d.ts
+frontend/AGENTS.md
+frontend/public/players/
