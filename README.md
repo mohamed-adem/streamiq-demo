@@ -56,6 +56,12 @@ npm --prefix frontend run dev -- -p 3460
 
 </details>
 
+## Hosted demo
+
+The same demo can run on Vercel as a static page and one Python function. [`api/index.py`](api/index.py) forces demo mode and exposes only the fictional league and its calculations. ESPN imports, tracking writes and the database are left out. [`.vercelignore`](.vercelignore) uploads only the files the demo needs.
+
+[`vercel.json`](vercel.json) holds the build settings. To build the static page locally, run `STREAMIQ_PUBLIC=1 npm --prefix frontend run build`.
+
 ## Personal setup
 
 Personal mode is experimental and intended for **one manager on one computer**. The API has no sign-in or user isolation for a shared deployment. Keep both services on loopback. The app only simulates transactions. Make any actual moves in ESPN.

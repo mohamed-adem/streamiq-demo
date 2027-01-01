@@ -1,14 +1,15 @@
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from contextlib import contextmanager
-from functools import lru_cache
+from functools import lru_cache, wraps
+from threading import BoundedSemaphore
 import hashlib, json, sqlite3, os
 import httpx
 import espn
 import demo
 from settings import profile
 import projections
-from typing import Literal
+from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field, model_validator
@@ -20,6 +21,28 @@ app.add_middleware(
 )
 root = Path(__file__).parent
 
+# Per API process. Leave room for the plan and budget comparison to run
+# together while keeping roster reads independent of solver capacity.
+compute_slots = BoundedSemaphore(2)
+QUEUE_SECONDS = 2
+
+
+def bounded_compute(endpoint):
+    @wraps(endpoint)
+    def run(*args, **kwargs):
+        if not compute_slots.acquire(timeout=QUEUE_SECONDS):
+            raise HTTPException(
+                503,
+                "The optimizer is busy. Try again in a moment.",
+                headers={"Retry-After": "2"},
+            )
+        try:
+            return endpoint(*args, **kwargs)
+        finally:
+            compute_slots.release()
+
+    return run
+
 
 def require_personal():
     if profile is None:
@@ -28,8 +51,11 @@ def require_personal():
         )
 
 
+PlayerName = Annotated[str, Field(min_length=1, max_length=80)]
+
+
 class Player(BaseModel):
-    name: str = Field(min_length=1, max_length=80)
+    name: PlayerName
     team: str
     pos: str
     avg: float = Field(ge=-100, le=200)
@@ -236,8 +262,8 @@ def sync(data: TableImport):
 
 class Move(BaseModel):
     day: int
-    drop: str
-    pick: str
+    drop: PlayerName
+    pick: PlayerName
 
 
 class Availability(BaseModel):
@@ -263,13 +289,16 @@ class ProjectionChoice(BaseModel):
 
 
 class Request(ProjectionChoice):
-    availability: dict[str, Availability] = {}
+    # Keep cached query keys bounded by the size of a supported snapshot.
+    availability: dict[PlayerName, Availability] = Field(
+        default_factory=dict, max_length=166
+    )
     start: int = Field(ge=0, le=6)
     budget: int = Field(ge=0, le=4)
-    flexible: list[str]
+    flexible: list[PlayerName] = Field(max_length=13)
     forced: Move | None = None
-    exclude: list[str] = []
-    stamp: str | None = None
+    exclude: list[PlayerName] = Field(default_factory=list, max_length=150)
+    stamp: str | None = Field(default=None, max_length=80)
 
 
 def adjust(players, q, data):
@@ -350,10 +379,13 @@ def calculate(raw, query):
         raise HTTPException(422, str(e))
 
 
-@app.post("/api/plan")
-def plan(q: Request):
-    data = store()
-    result = calculate(json.dumps(data), q.model_dump_json())
+@lru_cache(48)
+def plan_with_odds(raw, query):
+    # Include the entire snapshot (including score) in the key. Other
+    # comparisons reuse calculate() without paying for the simulation.
+    result = calculate(raw, query)
+    data = json.loads(raw)
+    q = Request.model_validate_json(query)
     match = data.get("matchup")
     if match and match["firstDay"] == q.start and result.get("opponent"):
         from forecast import simulate
@@ -365,6 +397,12 @@ def plan(q: Request):
             odds=simulate(result, players, match["score"] - match["opponentScore"]),
         )
     return result
+
+
+@app.post("/api/plan")
+@bounded_compute
+def plan(q: Request):
+    return plan_with_odds(json.dumps(store()), q.model_dump_json())
 
 
 @app.get("/api/espn/status")
@@ -423,6 +461,7 @@ def server_sync(x_streamiq: str = Header()):
 
 
 @app.post("/api/models")
+@bounded_compute
 def compare_models(q: Request):
     data = store()
     raw = json.dumps(data)
@@ -449,6 +488,7 @@ def compare_models(q: Request):
 
 
 @app.post("/api/budgets")
+@bounded_compute
 def budgets(q: Request):
     data = store()
     if q.forced:
@@ -536,25 +576,28 @@ def lookahead(raw, query):
 
 
 @app.post("/api/outlook")
+@bounded_compute
 def outlook(q: Outlook):
     return lookahead(json.dumps(store()), q.model_dump_json())
 
 
 class Scenario(ProjectionChoice):
-    availability: dict[str, Availability] = Field(default_factory=dict)
-    stamp: str | None = None
+    availability: dict[PlayerName, Availability] = Field(
+        default_factory=dict, max_length=166
+    )
+    stamp: str | None = Field(default=None, max_length=80)
     start: int = Field(ge=0, le=6)
 
 
 class Trade(Scenario):
     day: int = Field(ge=0, le=13)
-    send: list[str] = Field(min_length=1, max_length=3)
-    receive: list[str] = Field(min_length=1, max_length=3)
+    send: list[PlayerName] = Field(min_length=1, max_length=3)
+    receive: list[PlayerName] = Field(min_length=1, max_length=3)
 
 
 class Windows(Scenario):
-    drop: str
-    picks: list[str] = Field(min_length=1, max_length=150)
+    drop: PlayerName
+    picks: list[PlayerName] = Field(min_length=1, max_length=150)
 
 
 def scenario(q):
@@ -568,6 +611,7 @@ def scenario(q):
 
 
 @app.post("/api/windows")
+@bounded_compute
 def windows(q: Windows):
     from research import windows as pickup_windows
 
@@ -578,6 +622,7 @@ def windows(q: Windows):
 
 
 @app.post("/api/trade")
+@bounded_compute
 def trade(q: Trade):
     from research import trade as simulate_trade
 
@@ -619,6 +664,7 @@ def save_record(key, record, snapshot=None):
 
 
 @app.post("/api/daily")
+@bounded_compute
 def capture(body: DailyImport, x_streamiq: str = Header()):
     import tracking
 
@@ -683,9 +729,11 @@ def capture(body: DailyImport, x_streamiq: str = Header()):
 
 
 @app.post("/api/tracking")
+@bounded_compute
 def track_plan(q: Request):
     import tracking
 
+    require_personal()
     data = store()
     now = datetime.now(timezone.utc)
     if not data.get("stamp") or q.stamp != data["stamp"]:

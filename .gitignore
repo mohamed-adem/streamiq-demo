@@ -13,3 +13,6 @@ personal.json
 frontend/next-env.d.ts
 frontend/AGENTS.md
 frontend/public/players/
+
+.vercel/
+frontend/out/

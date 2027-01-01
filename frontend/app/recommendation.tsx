@@ -80,9 +80,7 @@ export function Recommendation({
       : plan.net === 0
         ? "Same points, more starts"
         : "Recommended pickups";
-  const why =
-    reason ||
-    "Keeping your roster projects at least as many points as any available swap.";
+  const why = reason || "No eligible swap improves this projection.";
   return (
     <section
       className="panel recommendation"
@@ -96,25 +94,26 @@ export function Recommendation({
           </small>
           <h2>{heading}</h2>
           <div>
-            {pickups ? (
-              <>
-                {pickups} of {available} pickups · {plan.base} → {plan.total}{" "}
-                projected points
-              </>
-            ) : (
-              why
-            )}
+            {pickups} of {available} pickups ·{" "}
+            {pickups > 0 && `${plan.base} → `}
+            {plan.total} projected points
           </div>
+          {!pickups && <div>{why}</div>}
+          {!manual && automatic && options.length > 0 && (
+            <div className="recScope">
+              <strong>Auto</strong> · Only {options.join(" and ")} eligible to
+              drop from your roster (lowest healthy season averages).
+            </div>
+          )}
         </div>
-        {!!pickups && (
-          <div className={"recNet" + (plan.net < 0 ? " negative" : "")}>
-            <b>{signed(plan.net)} pts</b>
-            <span>
-              {countStarts(plan.prior)} → {countStarts(plan.daily)} starts (
-              {signed(plan.extra - plan.missed)})
-            </span>
-          </div>
-        )}
+        <div className={"recNet" + (plan.net < 0 ? " negative" : "")}>
+          <b>{signed(plan.net)} net pts</b>
+          <span>
+            {pickups > 0 && `${countStarts(plan.prior)} → `}
+            {countStarts(plan.daily)} starts
+            {pickups > 0 && ` (${signed(plan.extra - plan.missed)})`}
+          </span>
+        </div>
       </div>
       {moves.map((d, index) => (
         <div className="recDate" key={d.day}>
@@ -185,13 +184,8 @@ export function Recommendation({
         </div>
       )}
       <div className="recNote">
-        {!manual && options.length > 0 && (
-          <div>
-            {automatic
-              ? "Auto · Lowest healthy season averages"
-              : "Eligible drops"}{" "}
-            · {options.join(", ")}
-          </div>
+        {!manual && !automatic && options.length > 0 && (
+          <div>Eligible drops · {options.join(", ")}</div>
         )}
         {moves.some((d) =>
           d.drops.some((n) => !players.find((p) => p.name === n)?.owned),

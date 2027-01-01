@@ -27,6 +27,13 @@
   color: var(--text);
   margin: 5px 0;
 }
+.recScope {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.recScope strong {
+  color: var(--accent);
+}
 .recHead small,
 .recTotals small {
   display: block;
@@ -187,6 +194,7 @@
   }
   .recNet {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: center;
   }

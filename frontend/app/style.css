@@ -2248,3 +2248,20 @@ aside > .cta {
   width: auto;
   padding-inline: 16px;
 }
+
+.teamLoadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1448px;
+  margin: 16px auto;
+  padding: 12px 16px;
+  border-left: 3px solid var(--bad);
+  background: var(--panel);
+}
+.teamLoadError button {
+  color: var(--accent);
+  font-weight: 700;
+}

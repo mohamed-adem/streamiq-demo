@@ -25,7 +25,7 @@ import {
 } from "./projections";
 import { SavePlan } from "./performance";
 import { Research, type TestResults } from "./research";
-import { Fragment, useState, useEffect } from "react";
+import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import {
   SlidersHorizontal,
   Lock,
@@ -129,26 +129,24 @@ const days = "Mon Tue Wed Thu Fri Sat Sun".split(" ");
 const toggle = (a: string[], n: string) =>
   a.includes(n) ? a.filter((x) => x !== n) : [...a, n];
 const signed = (v: number) => (v > 0 ? "+" + v : String(v));
-async function api(path: string, q?: unknown) {
-  const r = await fetch(
-    "/api/" + path,
-    q
-      ? {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-StreamIQ": "refresh",
-          },
-          body: JSON.stringify(q),
-        }
-      : { cache: "no-store" },
-  );
+async function api(path: string, q?: unknown, signal?: AbortSignal) {
+  const init: RequestInit = q
+    ? {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-StreamIQ": "refresh",
+        },
+        body: JSON.stringify(q),
+      }
+    : { cache: "no-store" };
+  const r = await fetch("/api/" + path, { ...init, signal });
   if (!r.ok) {
-    let e = await r.json();
+    const e = await r.json().catch(() => null);
     throw Error(
-      typeof e.detail === "string"
+      typeof e?.detail === "string"
         ? e.detail
-        : e.detail?.[0]?.msg || "Check the API",
+        : e?.detail?.[0]?.msg || `StreamIQ request failed (${r.status}).`,
     );
   }
   return r.json();
@@ -162,70 +160,110 @@ export default function Home() {
     [sync, S] = useState(false),
     [configured, config] = useState(false),
     [pending, wait] = useState(false);
-  async function refresh(server: boolean) {
-    wait(true);
-    err("");
-    try {
-      const next = server ? await api("espn/refresh", {}) : await api("team");
-      set(next);
-      if (!server && next.stamp === data?.stamp)
-        err(
-          "No newer import yet. Click Sync with ESPN API in the Chrome extension first.",
+  const [loadFailed, setLoadFailed] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  const loadTeam = useCallback(
+    async (
+      source: "poll" | "retry" | "extension" | "check" | "server",
+      previousStamp?: string | null,
+    ) => {
+      // Polling never interrupts a manual sync. A new import supersedes older reads.
+      if (source === "poll" && active.current) return;
+      active.current?.abort();
+      const request = new AbortController();
+      active.current = request;
+      const server = source === "server";
+      const timeout = setTimeout(() => request.abort(), server ? 90000 : 45000);
+      wait(source !== "poll");
+      if (source !== "poll") err("");
+      try {
+        const next: Data = server
+          ? await api("espn/refresh", {}, request.signal)
+          : await api("team", undefined, request.signal);
+        if (active.current !== request) return;
+        if (!next?.schedule || !Array.isArray(next.players)) {
+          throw Error("The server returned an incomplete roster.");
+        }
+        set((old) =>
+          old?.stamp === next.stamp && old?.personal === next.personal
+            ? old
+            : next,
         );
-      else S(false);
-    } catch (e) {
-      err(e instanceof Error ? e.message : "Sync failed");
-    } finally {
-      wait(false);
-    }
-  }
+        setLoadFailed(false);
+        if (source === "check" && next.stamp === previousStamp)
+          err(
+            "No newer import yet. Click Sync with ESPN API in the Chrome extension first.",
+          );
+        else if (source !== "poll" && source !== "retry") S(false);
+      } catch (e) {
+        if (active.current !== request) return;
+        if (server) {
+          err(
+            request.signal.aborted
+              ? "ESPN refresh timed out. Try again."
+              : e instanceof Error
+                ? e.message
+                : "Sync failed",
+          );
+        } else setLoadFailed(true);
+      } finally {
+        clearTimeout(timeout);
+        if (active.current === request) {
+          active.current = null;
+          wait(false);
+        }
+      }
+    },
+    [],
+  );
   useEffect(() => {
-    let alive = true;
     const update = () => {
-      if (!document.hidden)
-        api("team")
-          .then((n) => {
-            if (alive)
-              set((old) =>
-                old?.stamp === n.stamp && old?.personal === n.personal
-                  ? old
-                  : n,
-              );
-          })
-          .catch(() => {});
+      if (!document.hidden) void loadTeam("poll");
     };
-    const timer = setInterval(update, 30000);
-    window.addEventListener("focus", update);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-      window.removeEventListener("focus", update);
-    };
-  }, []);
-  useEffect(() => {
-    api("espn/status")
-      .then((x) => config(x.configured))
-      .catch(() => config(false));
-  }, [sync]);
-  useEffect(() => {
-    api("team")
-      .then(set)
-      .catch((e) => err(e.message));
     function receive(e: MessageEvent) {
       if (
-        e.origin !== location.origin ||
-        e.source !== window ||
-        e.data?.type !== "streamiq-ready"
+        e.origin === location.origin &&
+        e.source === window &&
+        e.data?.type === "streamiq-ready"
       )
-        return;
-      api("team")
-        .then(set)
-        .then(() => S(false))
-        .catch((e) => err(e.message));
+        void loadTeam("extension");
     }
+    void loadTeam("poll");
+    const timer = setInterval(update, 30000);
+    window.addEventListener("focus", update);
     window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
-  }, []);
+    return () => {
+      active.current?.abort();
+      active.current = null;
+      clearInterval(timer);
+      window.removeEventListener("focus", update);
+      window.removeEventListener("message", receive);
+    };
+  }, [loadTeam]);
+  useEffect(() => {
+    if (!data?.personal || !sync) return;
+    const request = new AbortController();
+    api("espn/status", undefined, request.signal)
+      .then((x) => {
+        if (!request.signal.aborted) config(x.configured);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) config(false);
+      });
+    return () => request.abort();
+  }, [sync, data?.personal]);
+  const failure = loadFailed && (
+    <div className="teamLoadError" role="alert">
+      <span>
+        {data
+          ? "Couldn’t refresh the schedule. You’re viewing the last loaded roster."
+          : "Couldn’t load the schedule. Check your connection and try again."}
+      </span>
+      <button disabled={pending} onClick={() => loadTeam("retry")}>
+        {pending ? "Retrying…" : "Try again"}
+      </button>
+    </div>
+  );
   return (
     <>
       <Masthead
@@ -286,7 +324,7 @@ export default function Home() {
                   <button
                     className="cta"
                     disabled={pending}
-                    onClick={() => refresh(false)}
+                    onClick={() => loadTeam("check", data.stamp)}
                   >
                     Check for new import
                   </button>
@@ -305,7 +343,7 @@ export default function Home() {
                     <button
                       className="cta"
                       disabled={pending}
-                      onClick={() => refresh(true)}
+                      onClick={() => loadTeam("server")}
                     >
                       {pending ? "Refreshing…" : "Refresh from ESPN"}
                     </button>
@@ -342,6 +380,7 @@ export default function Home() {
           )}
         </aside>
       )}
+      {data && failure}
       {data ? (
         <Planner
           key={data.stamp || "seed"}
@@ -354,7 +393,7 @@ export default function Home() {
           }
         />
       ) : (
-        <main>{error || "Loading schedule…"}</main>
+        <main>{failure || <p role="status">Loading schedule…</p>}</main>
       )}
     </>
   );
@@ -494,7 +533,8 @@ function Planner({
     T(i);
     window.scrollTo(0, 0);
   };
-  const recommending = tab === 2 || ran || !auto || manual;
+  // Matchup compares the same plan even before the first visit to Optimizer.
+  const recommending = tab === 2 || tab === 3 || ran || !auto || manual;
   const expired = firstOpen > 6;
   function chooseDrops(names: string[]) {
     if (!names.length) M(false);
@@ -1234,9 +1274,9 @@ function Planner({
                         {!data.remaining
                           ? "No pickups left this week."
                           : flex.length
-                            ? "Auto checks " +
+                            ? "Auto only considers dropping " +
                               flex.join(" and ") +
-                              ", your lowest healthy season averages. Tap Auto to protect a player."
+                              ". Change eligible drops in Optimizer."
                             : "No eligible automatic drops. Pick your own in Optimizer."}
                       </p>
                     ) : plan ? (
@@ -1301,10 +1341,16 @@ function Planner({
                           </div>
                         )}
                         {!plan.moves && (
-                          <p>
-                            {holdReason ||
-                              "Hold your roster. No pickup improves this projection."}
-                          </p>
+                          <>
+                            <b>
+                              {plan.total} projected points ·{" "}
+                              {starts(plan.daily)} starts
+                            </b>
+                            <p>
+                              {holdReason ||
+                                "Hold your roster. No eligible pickup improves this projection."}
+                            </p>
+                          </>
                         )}
                       </>
                     ) : (
