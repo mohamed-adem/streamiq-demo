@@ -1,18 +1,18 @@
 # StreamIQ
 
-**Local demo · Fantasy basketball · Read-only ESPN integration**
+**[Live demo](https://streamiq-demo.vercel.app/) · Fantasy basketball · Read-only ESPN integration**
 
 StreamIQ answers a weekly lineup question. If I drop a player today, who should I pick up, when should I move again, and how many points will I actually gain?
 
-The default demo uses a **fictional league** with a fixed schedule, 48 player listings, an opponent and eight weeks of sample results. The optimizer runs locally. No account, extension, API key or paid service is needed to try it.
+The default demo uses a **fictional league** with a fixed schedule, 48 player listings, an opponent and eight weeks of sample results. Try it in the [live demo](https://streamiq-demo.vercel.app/) or run it on your own computer. No account, extension, API key or paid service is needed.
 
-[Run the demo](#run-the-demo) · [Personal setup](#personal-setup) · [How it works](#how-it-works) · [Tests](#tests)
+[Run it locally](#run-the-demo) · [Personal setup](#personal-setup) · [How it works](#how-it-works) · [Tests](#tests)
 
 ## Try a decision
 
 North Shore has four pickups left. Thirteen players are scheduled on Wednesday, but only ten can start. Adding another Wednesday game might earn zero points.
 
-Open **Optimizer** and keep the default Tuesday start, season averages and automatic drop choices. Under **Adjust plan**, change the pickup limit to see the trade-off.
+In the [live demo](https://streamiq-demo.vercel.app/), open **Optimizer** and keep the default Tuesday start, season averages and automatic drop choices. Under **Adjust plan**, change the pickup limit to see the trade-off.
 
 | Pickups allowed | Projected points | Gain over holding | Extra starts |
 | ---: | ---: | ---: | ---: |
@@ -58,7 +58,7 @@ npm --prefix frontend run dev -- -p 3460
 
 ## Hosted demo
 
-The same demo can run on Vercel as a static page and one Python function. [`api/index.py`](api/index.py) forces demo mode and exposes only the fictional league and its calculations. ESPN imports, tracking writes and the database are left out. [`.vercelignore`](.vercelignore) uploads only the files the demo needs.
+The [live demo](https://streamiq-demo.vercel.app/) runs on Vercel as a static page and one Python function. [`api/index.py`](api/index.py) forces demo mode and exposes only the fictional league and its calculations. ESPN imports, tracking writes and the database are left out. [`.vercelignore`](.vercelignore) uploads only the files the demo needs.
 
 [`vercel.json`](vercel.json) holds the build settings. To build the static page locally, run `STREAMIQ_PUBLIC=1 npm --prefix frontend run build`.
 
