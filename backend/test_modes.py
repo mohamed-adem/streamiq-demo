@@ -39,6 +39,15 @@ def test_default_demo_is_read_only_and_can_recalculate(monkeypatch, tmp_path):
         ).status_code
         == 403
     )
+    assert client.post("/api/tracking", json=request).status_code == 403
+    assert (
+        client.post(
+            "/api/daily",
+            headers={"X-StreamIQ": "daily"},
+            json=dict(target, league={}, agents={}, pro={}, captured=now.isoformat()),
+        ).status_code
+        == 403
+    )
     assert client.get("/api/team").json() == data
     assert not list(tmp_path.glob("*.db"))
 

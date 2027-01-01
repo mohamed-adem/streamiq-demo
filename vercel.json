@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "installCommand": "npm --prefix frontend ci",
+  "buildCommand": "STREAMIQ_PUBLIC=1 npm --prefix frontend run build",
+  "outputDirectory": "frontend/out",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "backend/*.py",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+}
