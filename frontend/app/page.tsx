@@ -25,7 +25,14 @@ import {
 } from "./projections";
 import { SavePlan } from "./performance";
 import { Research, type TestResults } from "./research";
-import { Fragment, useState, useEffect, useCallback, useRef } from "react";
+import {
+  Fragment,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  useRef,
+} from "react";
 import {
   SlidersHorizontal,
   Lock,
@@ -157,7 +164,19 @@ const sample: Data | undefined =
   process.env.NEXT_PUBLIC_STREAMIQ_HOSTED === "1"
     ? require("./sample-team.json")
     : undefined;
+declare global {
+  interface Window {
+    earlyTap?: ((e: MouseEvent) => void) & { button?: HTMLElement | null };
+  }
+}
 export default function Home() {
+  useLayoutEffect(() => {
+    const early = window.earlyTap;
+    if (!early) return;
+    document.removeEventListener("click", early, true);
+    delete window.earlyTap;
+    early.button?.click();
+  }, []);
   const [tab, T] = useState(0);
   const [drops, setDrops] = useState<{ week: string; names: string[] }>();
   const [tutorial, setTutorial] = useState(false);

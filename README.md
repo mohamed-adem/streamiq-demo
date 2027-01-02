@@ -113,6 +113,35 @@ Projections assume free agents stay available and dropped players cannot return 
 
 ## Does the optimizer help?
 
+Yes. I replayed the full 2025–26 season of a real 12-team league. Over 204 team-weeks, the optimizer's plans scored **9.0% more actual points** than adding the best available players. Plans used only earlier games and were scored on what players really did.
+
+| Optimizer's lead over | 2025–26 season, real games | 2026–27 through week 10, real games | Simulation, 500 made-up leagues |
+| --- | ---: | ---: | ---: |
+| No pickups | +7.6% | +5.6% | +12.1% |
+| Best available average | **+9.0%** | +5.5% | +8.7% |
+| Most projected points left | +3.5% | +3.0% | +4.7% |
+| Best single swap, repeated | +2.3% | +0.4% | +1.7% |
+
+The 2025–26 season is the main result because it is complete. The current season has 96 team-weeks and a lower pickup limit. In it, the optimizer and repeated best swaps were effectively tied.
+
+### Season replay
+
+[`benchmarks/backtest.py`](benchmarks/backtest.py) gives every strategy the same roster, droppable players and pickup limit. Its rules were set before the first run. Tests confirm that changing future scores never changes a plan.
+
+| 2025–26 strategy | Real points per week | Optimizer's lead, 95% range | Weeks optimizer led |
+| --- | ---: | ---: | ---: |
+| No pickups | 1,176.6 | 64 to 115 points | 16 of 17 |
+| Best available average | 1,161.0 | 81 to 128 points | 17 of 17 |
+| Most projected points left | 1,222.6 | 18 to 66 points | 15 of 17 |
+| Best single swap, repeated | 1,236.6 | 1 to 54 points | 13 of 17 |
+| **StreamIQ optimizer** | **1,265.5** | | |
+
+This is one league. The replay ignores other teams' pickups during the week, and uses the final NBA schedule and current player positions. Old injury reports were not available, so a player counts as out after missing two straight team games. Two-week matchups are left out.
+
+The league data is private and not included. [`benchmarks/backtest-results.json`](benchmarks/backtest-results.json) has the summaries for both seasons, and [`test_backtest.py`](backend/test_backtest.py) shows the input format with a made-up season.
+
+### Simulation
+
 [`benchmarks/strategies.py`](benchmarks/strategies.py) compares it with simpler strategies in 500 made-up leagues. Every strategy gets the same roster, two droppable players, four pickups and the best possible daily lineups. Only the choice and timing of pickups differ.
 
 | Strategy | Average points | Gain over no pickups | With 20% projection error |
