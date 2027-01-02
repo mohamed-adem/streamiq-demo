@@ -1,0 +1,127 @@
+{
+  "rules": "benchmarks/backtest.py",
+  "seasons": {
+    "2025-26": {
+      "teamWeeks": 204,
+      "weeks": 17,
+      "strategies": {
+        "hold": {
+          "realPoints": 1176.6,
+          "projectedPoints": 1287.2,
+          "pickups": 0.0,
+          "optimizerLeadPct": 7.6,
+          "optimizerLead95": [
+            64.0,
+            114.5
+          ],
+          "optimizerWeeksAhead": 16
+        },
+        "average": {
+          "realPoints": 1161.0,
+          "projectedPoints": 1307.4,
+          "pickups": 1.5,
+          "optimizerLeadPct": 9.0,
+          "optimizerLead95": [
+            80.9,
+            128.0
+          ],
+          "optimizerWeeksAhead": 17
+        },
+        "volume": {
+          "realPoints": 1222.6,
+          "projectedPoints": 1382.9,
+          "pickups": 6.6,
+          "optimizerLeadPct": 3.5,
+          "optimizerLead95": [
+            18.4,
+            66.2
+          ],
+          "optimizerWeeksAhead": 15
+        },
+        "greedy": {
+          "realPoints": 1236.6,
+          "projectedPoints": 1390.2,
+          "pickups": 4.6,
+          "optimizerLeadPct": 2.3,
+          "optimizerLead95": [
+            1.1,
+            54.3
+          ],
+          "optimizerWeeksAhead": 13
+        },
+        "optimizer": {
+          "realPoints": 1265.5,
+          "projectedPoints": 1446.3,
+          "pickups": 7.0,
+          "optimizerLeadPct": 0.0,
+          "optimizerLead95": [
+            0.0,
+            0.0
+          ],
+          "optimizerWeeksAhead": 0
+        }
+      }
+    },
+    "2026-27 through week 10": {
+      "teamWeeks": 96,
+      "weeks": 8,
+      "strategies": {
+        "hold": {
+          "realPoints": 1145.6,
+          "projectedPoints": 1211.0,
+          "pickups": 0.0,
+          "optimizerLeadPct": 5.6,
+          "optimizerLead95": [
+            34.6,
+            93.8
+          ],
+          "optimizerWeeksAhead": 8
+        },
+        "average": {
+          "realPoints": 1146.6,
+          "projectedPoints": 1240.1,
+          "pickups": 1.9,
+          "optimizerLeadPct": 5.5,
+          "optimizerLead95": [
+            32.6,
+            91.7
+          ],
+          "optimizerWeeksAhead": 7
+        },
+        "volume": {
+          "realPoints": 1174.5,
+          "projectedPoints": 1284.9,
+          "pickups": 4.0,
+          "optimizerLeadPct": 3.0,
+          "optimizerLead95": [
+            0.8,
+            66.9
+          ],
+          "optimizerWeeksAhead": 6
+        },
+        "greedy": {
+          "realPoints": 1204.7,
+          "projectedPoints": 1314.5,
+          "pickups": 3.9,
+          "optimizerLeadPct": 0.4,
+          "optimizerLead95": [
+            -20.1,
+            27.1
+          ],
+          "optimizerWeeksAhead": 5
+        },
+        "optimizer": {
+          "realPoints": 1209.4,
+          "projectedPoints": 1329.8,
+          "pickups": 4.0,
+          "optimizerLeadPct": 0.0,
+          "optimizerLead95": [
+            0.0,
+            0.0
+          ],
+          "optimizerWeeksAhead": 0
+        }
+      }
+    }
+  }
+}
