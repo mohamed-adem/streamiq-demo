@@ -111,6 +111,26 @@ A drop shows games still on that player's schedule. Weekly losses compare with h
 
 Projections assume free agents stay available and dropped players cannot return within the planning window. Simulated win probabilities depend on scoring assumptions. Check injuries, waiver status and game locks in ESPN before making a move.
 
+## Does the optimizer help?
+
+[`benchmarks/strategies.py`](benchmarks/strategies.py) compares it with simpler strategies in 500 made-up leagues. Every strategy gets the same roster, two droppable players, four pickups and the best possible daily lineups. Only the choice and timing of pickups differ.
+
+| Strategy | Average points | Gain over no pickups | With 20% projection error |
+| --- | ---: | ---: | ---: |
+| No pickups | 1,271.6 | — | — |
+| Best available average | 1,311.4 | +3.1% | +1.4% |
+| Most projected points left | 1,360.8 | +7.0% | +5.0% |
+| Best single swap, repeated | 1,401.2 | +10.2% | +8.3% |
+| **StreamIQ optimizer** | **1,425.3** | **+12.1%** | **+9.7%** |
+
+With exact projections it never lost and beat repeated best swaps in 481 of 500 leagues, by 24 points on average. In the last column, every strategy plans with wrong averages and is scored on the true ones. The optimizer still came out ahead on average but lost to repeated best swaps in 67 leagues.
+
+These leagues and scores are fictional. The comparison measures planning, not how well projections predict real games. Full results are in [`benchmarks/results.json`](benchmarks/results.json). Reproduce them in under a minute on a recent laptop.
+
+```bash
+.venv/bin/python benchmarks/strategies.py --leagues 500
+```
+
 ## Tests
 
 After setup, run these from the repository root. The tests use synthetic inputs, mocked ESPN responses and temporary storage.
@@ -121,6 +141,6 @@ node --test backend/*.cjs
 npm --prefix frontend run build
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) runs the same checks on pushes and pull requests. The test suite covers positional constraints, lost starts, pickup timing, profile isolation, browser imports, offline delivery and forecast tracking.
+[GitHub Actions](.github/workflows/ci.yml) runs the same checks on pushes and pull requests. [`test_optimality.py`](backend/test_optimality.py) checks 60 small leagues against every legal plan, including ties and weekly pickup limits. Set `STREAMIQ_OPTIMALITY_CASES=5000` for a longer run. The rest of the suite covers positional constraints, lost starts, pickup timing, profile isolation, browser imports, offline delivery and forecast tracking.
 
 StreamIQ is an independent project with no affiliation with ESPN or the NBA. The bundled Barlow Condensed font includes its [license](frontend/public/barlow-license.txt).

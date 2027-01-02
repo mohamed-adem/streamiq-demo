@@ -3,6 +3,7 @@ const apiPort = Number(process.env.STREAMIQ_DEMO_API_PORT || 8460);
 
 export default {
   devIndicators: false,
+  env: { NEXT_PUBLIC_STREAMIQ_HOSTED: hosted ? "1" : "" },
   ...(hosted ? { output: "export" } : {}),
   images: {
     unoptimized: hosted,
