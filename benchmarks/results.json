@@ -1,0 +1,131 @@
+{
+  "leagues": 500,
+  "pickups": 4,
+  "freeAgents": 60,
+  "results": {
+    "0% projection error": {
+      "hold": {
+        "points": 1271.6,
+        "gainOverHoldingPct": 0.0,
+        "optimizerLead": 153.8,
+        "optimizerLead95": [
+          151.4,
+          156.1
+        ],
+        "optimizerWins": 500,
+        "ties": 0,
+        "optimizerLosses": 0
+      },
+      "average": {
+        "points": 1311.4,
+        "gainOverHoldingPct": 3.1,
+        "optimizerLead": 114.0,
+        "optimizerLead95": [
+          111.5,
+          116.4
+        ],
+        "optimizerWins": 500,
+        "ties": 0,
+        "optimizerLosses": 0
+      },
+      "volume": {
+        "points": 1360.8,
+        "gainOverHoldingPct": 7.0,
+        "optimizerLead": 64.6,
+        "optimizerLead95": [
+          62.4,
+          66.8
+        ],
+        "optimizerWins": 500,
+        "ties": 0,
+        "optimizerLosses": 0
+      },
+      "greedy": {
+        "points": 1401.2,
+        "gainOverHoldingPct": 10.2,
+        "optimizerLead": 24.2,
+        "optimizerLead95": [
+          22.8,
+          25.6
+        ],
+        "optimizerWins": 481,
+        "ties": 19,
+        "optimizerLosses": 0
+      },
+      "optimizer": {
+        "points": 1425.3,
+        "gainOverHoldingPct": 12.1,
+        "optimizerLead": 0.0,
+        "optimizerLead95": [
+          0.0,
+          0.0
+        ],
+        "optimizerWins": 0,
+        "ties": 500,
+        "optimizerLosses": 0
+      }
+    },
+    "20% projection error": {
+      "hold": {
+        "points": 1266.8,
+        "gainOverHoldingPct": 0.0,
+        "optimizerLead": 122.9,
+        "optimizerLead95": [
+          119.9,
+          125.9
+        ],
+        "optimizerWins": 499,
+        "ties": 0,
+        "optimizerLosses": 1
+      },
+      "average": {
+        "points": 1284.1,
+        "gainOverHoldingPct": 1.4,
+        "optimizerLead": 105.6,
+        "optimizerLead95": [
+          102.7,
+          108.4
+        ],
+        "optimizerWins": 500,
+        "ties": 0,
+        "optimizerLosses": 0
+      },
+      "volume": {
+        "points": 1329.7,
+        "gainOverHoldingPct": 5.0,
+        "optimizerLead": 60.0,
+        "optimizerLead95": [
+          57.3,
+          62.7
+        ],
+        "optimizerWins": 489,
+        "ties": 1,
+        "optimizerLosses": 10
+      },
+      "greedy": {
+        "points": 1371.5,
+        "gainOverHoldingPct": 8.3,
+        "optimizerLead": 18.2,
+        "optimizerLead95": [
+          16.6,
+          19.8
+        ],
+        "optimizerWins": 406,
+        "ties": 27,
+        "optimizerLosses": 67
+      },
+      "optimizer": {
+        "points": 1389.7,
+        "gainOverHoldingPct": 9.7,
+        "optimizerLead": 0.0,
+        "optimizerLead95": [
+          0.0,
+          0.0
+        ],
+        "optimizerWins": 0,
+        "ties": 500,
+        "optimizerLosses": 0
+      }
+    }
+  }
+}

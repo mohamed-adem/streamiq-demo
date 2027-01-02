@@ -18,7 +18,7 @@ for budget in (0, 4):
     plan = client.post("/api/plan", json=query).json()
     plans[budget] = [plan["total"], sum(len(d["starts"]) for d in plan["daily"])]
 team = client.get("/api/team").json()
-print(json.dumps(dict(routes=routes, plans=plans, personal=team["personal"])))
+print(json.dumps(dict(routes=routes, plans=plans, team=team)))
 """
 
 
@@ -32,7 +32,11 @@ def test_hosted_api_is_fictional_and_read_only():
         check=True,
     )
     result = json.loads(run.stdout)
-    assert result["personal"] is False
+    assert result["team"]["personal"] is False
+    # The hosted page opens with this copy. After changing the fictional league, save
+    # the response of /api/team from api/index.py over the file.
+    sample = folder.parent / "frontend" / "app" / "sample-team.json"
+    assert json.loads(sample.read_text()) == result["team"]
     assert result["plans"] == {"0": [1329, 43], "4": [1476.5, 49]}
     assert result["routes"] == [
         "GET /api/espn/status",

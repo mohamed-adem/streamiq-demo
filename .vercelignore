@@ -9,6 +9,8 @@ backend/conftest.py
 !frontend/app/
 !frontend/app/*.tsx
 !frontend/app/*.css
+!frontend/app/sample-team.json
+!frontend/app/opengraph-image.*
 !frontend/public/
 !frontend/public/barlow-*
 !frontend/package.json

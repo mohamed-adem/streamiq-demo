@@ -151,11 +151,17 @@ async function api(path: string, q?: unknown, signal?: AbortSignal) {
   }
   return r.json();
 }
+// The hosted demo ships with its fictional league, so the page never waits for a
+// sleeping server. Other builds leave it out and load the roster from the API.
+const sample: Data | undefined =
+  process.env.NEXT_PUBLIC_STREAMIQ_HOSTED === "1"
+    ? require("./sample-team.json")
+    : undefined;
 export default function Home() {
   const [tab, T] = useState(0);
   const [drops, setDrops] = useState<{ week: string; names: string[] }>();
   const [tutorial, setTutorial] = useState(false);
-  const [data, set] = useState<Data>(),
+  const [data, set] = useState<Data | undefined>(sample),
     [error, err] = useState(""),
     [sync, S] = useState(false),
     [configured, config] = useState(false),
