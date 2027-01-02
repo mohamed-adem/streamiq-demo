@@ -23,6 +23,7 @@ import sys
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
+from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
 import strategies as S
@@ -209,7 +210,8 @@ def main():
         for period, team in sorted(sn.actual)
         if period in sn.weeks
     ]
-    with ProcessPoolExecutor(args.workers) as workers:
+    # Forked workers can freeze on Linux once the solver has started threads.
+    with ProcessPoolExecutor(args.workers, get_context("spawn")) as workers:
         report = summarize(list(workers.map(run, jobs, chunksize=3)))
     print(f"{report['teamWeeks']} team-weeks, {report['weeks']} weeks, limit {sn.limit}")
     for name, r in report["strategies"].items():

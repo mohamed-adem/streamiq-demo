@@ -15,6 +15,7 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
+from multiprocessing import get_context
 from pathlib import Path
 from random import Random
 
@@ -220,7 +221,8 @@ def main():
     parser.add_argument("--json", type=Path, help="also write the results here")
     args = parser.parse_args()
     report = dict(leagues=args.leagues, pickups=BUDGET, freeAgents=POOL, results={})
-    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as workers:
+    count = max(1, (os.cpu_count() or 2) // 2)
+    with ProcessPoolExecutor(count, get_context("spawn")) as workers:
         for error in (0, 0.2):
             jobs = [(seed, error) for seed in range(args.leagues)]
             rows = list(workers.map(run, jobs, chunksize=5))
